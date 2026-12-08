@@ -5392,11 +5392,14 @@
             ],
             ru_note: 'Один из главных полководцев казахов в войне с джунгарами, соратник Абылай хана.',
         }];
-        const _heroCache = {};
+        const _heroCache = {}; let _heroMotion = null;
+        const HERO_MOVES = [['auto', '✦ Авто'], ['walk', 'Жүру'], ['idle', 'Тұру'], ['look_around', 'Барлау'], ['slash', 'Қылыш']];
         function loadHeroGLB(url) {
             return _heroCache[url] || (_heroCache[url] = (async () => {
-                const { GLTFLoader } = await importModule('https://unpkg.com/three@0.149.0/examples/jsm/loaders/GLTFLoader.js');
-                return new GLTFLoader().loadAsync(new URL(url, document.baseURI).href, e => { if (e.total) window.dispatchEvent(new CustomEvent('hero-progress', { detail: e.loaded / e.total })); });
+                const J = 'https://unpkg.com/three@0.149.0/examples/jsm/';
+                const [{ GLTFLoader }, { MeshoptDecoder }, HM] = await Promise.all([importModule(J + 'loaders/GLTFLoader.js'), importModule(J + 'libs/meshopt_decoder.module.js'), importModule(new URL('models/heroes/hero-motion.js', document.baseURI).href)]);
+                _heroMotion = HM; const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+                return loader.loadAsync(new URL(url, document.baseURI).href, e => { if (e.total) window.dispatchEvent(new CustomEvent('hero-progress', { detail: e.loaded / e.total })); });
             })().catch(e => { delete _heroCache[url]; throw e; }));
         }
         // степная земля: тёплая трава, пятна, тропинка
@@ -5412,13 +5415,13 @@
         function HeroesScreen({ onBack, onBio }) {
             const mountRef = useRef(null);
             const [heroIdx] = useState(0);
-            const [walking, setWalking] = useState(true);
+            const [move, setMove] = useState('auto');
             const [prog, setProg] = useState(0);
             const [ready, setReady] = useState(false);
             const api = useRef({});
             const H = HEROES[heroIdx];
             useEffect(() => { const f = e => setProg(e.detail); window.addEventListener('hero-progress', f); return () => window.removeEventListener('hero-progress', f); }, []);
-            useEffect(() => { api.current.walking = walking; }, [walking]);
+            useEffect(() => { api.current.move = move; if (api.current.motion) api.current.motion.set(move); }, [move]);
             const err = useThree(mountRef, {
                 opts: { distance: 4.4, target: [0, 1.0, 0], minDist: 1.8, maxDist: 11, autoRotate: true, fog: false },
                 run: (S) => {
@@ -5437,16 +5440,14 @@
                     loadHeroGLB(H.model).then(g => {
                         if (!alive) return; const hero = g.scene; hero.updateMatrixWorld(true);
                         const box = new T.Box3().setFromObject(hero), k = H.height / ((box.max.y - box.min.y) * 0.91); // рост — до верха шлема, перо (~9 %) не в счёт
-                        hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);
+                        const motion = api.current.motion = _heroMotion.createHeroMotion(T, g, k);   // Tripo-риг: идёт · осматривается · рубит · стоит
+                        hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);   // стопы — ровно на земле
                         hero.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-                        const mixer = new T.AnimationMixer(hero), walk = mixer.clipAction(g.animations[0]); walk.play();
-                        const stride = 0.306 * k;   // м/с — скорость шага модели (длина шага × частота)
-                        let w = 1; setReady(true);
-                        S.onFrame(dt => { const target = api.current.walking ? 1 : 0; w += (target - w) * Math.min(1, dt * 3);
-                            walk.setEffectiveWeight(Math.max(0.0001, w)); walk.setEffectiveTimeScale(Math.max(0.05, w));
-                            if (w < 0.02) walk.time = 0; api.current.speed = stride * w; mixer.update(dt); });
+                        if (api.current.move && api.current.move !== 'auto') motion.set(api.current.move);
+                        setReady(true);
+                        S.onFrame(dt => { motion.update(dt); api.current.speed = motion.speed(); });
                     }).catch(e => { console.warn('Батыр (GLB) не загрузился', e); setProg(-1); });
-                    return () => { alive = false; };
+                    return () => { alive = false; api.current.motion = null; api.current.speed = 0; };
                 },
             }, [heroIdx]);
 
@@ -5467,8 +5468,10 @@
                                 <p className="text-[#F0D882] text-sm font-serif">{ic} {t}</p><p className="text-[#bbb] text-xs leading-relaxed mt-1">{d}</p></div>)}
                         </div>
                     </div>
-                    <div className="absolute bottom-6 inset-x-0 flex justify-center gap-3 pointer-events-auto">
-                        <button onClick={() => setWalking(w => !w)} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-black" style={{ background: 'linear-gradient(135deg,#C5A55A,#8B6914)' }}>{walking ? '❚❚ Тоқтау' : '▶ Жүру'}</button>
+                    <div className="absolute bottom-6 inset-x-0 flex flex-wrap justify-center gap-2 px-3 pointer-events-auto">
+                        <div className="w-full flex flex-wrap justify-center gap-1.5 mb-1">
+                            {HERO_MOVES.map(([id, label]) => <button key={id} onClick={() => setMove(id)} className={'px-4 py-2 rounded-full text-[11px] tracking-wider uppercase font-bold border ' + (move === id ? 'text-black border-transparent' : 'text-[#F0D882] border-[#C5A55A90]')} style={move === id ? { background: 'linear-gradient(135deg,#C5A55A,#8B6914)' } : { background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>{label}</button>)}
+                        </div>
                         {onBio && <button onClick={onBio} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A]" style={{ background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>📜 Өмірбаяны</button>}
                         <a href={'heroes/' + H.id + '/'} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A60]" style={{ background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>↗ Жеке бет</a>
                     </div>

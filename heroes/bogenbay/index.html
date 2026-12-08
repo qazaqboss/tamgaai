@@ -35,6 +35,9 @@
   .controls { position: absolute; bottom: 26px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 16px; }
   .btn { border: 0; cursor: pointer; padding: 11px 22px; border-radius: 999px; font: 700 11px Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #000; background: linear-gradient(135deg, var(--gold), var(--gold-d)); text-decoration: none; display: inline-block; }
   .btn.ghost { color: var(--gold-hi); background: rgba(12,10,6,.75); border: 1px solid var(--gold); backdrop-filter: blur(6px); }
+  .moves { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .mv { border: 1px solid rgba(197,165,90,.55); cursor: pointer; padding: 10px 16px; border-radius: 999px; font: 700 11px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-hi); background: rgba(12,10,6,.75); backdrop-filter: blur(6px); }
+  .mv.on { color: #000; background: linear-gradient(135deg, var(--gold), var(--gold-d)); border-color: transparent; }
   .hint { position: absolute; bottom: 8px; right: 16px; font-size: 9px; color: #555; letter-spacing: .05em; pointer-events: none; }
   @media (max-width: 720px) { .intro { top: 56px; right: 16px; } .intro p.lead { display: none; } }
 
@@ -79,7 +82,7 @@
     <p class="lead">Жоңғар шапқыншылығына қарсы күрестің бас қолбасшыларының бірі, Абылай ханның сенімді серігі.</p>
   </div>
   <div class="controls">
-    <button class="btn" id="walkBtn">❚❚ Тоқтау</button>
+    <div class="moves" id="moves"></div>
     <a class="btn ghost" href="#bio">📜 Өмірбаяны</a>
   </div>
   <p class="hint">Тартып айналдырыңыз · дөңгелекпен / екі саусақпен жақындатыңыз</p>
@@ -157,15 +160,17 @@
     <a class="btn ghost" href="../../">TAMGA AI басты бет</a>
   </div>
 </main>
-<footer>© TAMGA AI · 3D-модель: Tripo негізінде, қаңқа мен жүріс — TAMGA AI</footer>
+<footer>© TAMGA AI · 3D-модель мен қаңқа: Tripo · қимылдар: Tripo пресеттері, бағдарлама — TAMGA AI</footer>
 
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.149.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.149.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createHeroMotion, MOTIONS } from '../../models/heroes/hero-motion.js';
 
-const stage = document.getElementById('stage'), loading = document.getElementById('loading'), walkBtn = document.getElementById('walkBtn');
+const stage = document.getElementById('stage'), loading = document.getElementById('loading'), moves = document.getElementById('moves');
 const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
@@ -200,23 +205,25 @@ const tufts = []; { const gm = new T.MeshStandardMaterial({ color: 0x5a4f26, rou
   for (let i = 0; i < 420; i++) { const m = new T.Mesh(geo, gm); const r = 0.6 + Math.sqrt(Math.random()) * 9, a = Math.random() * Math.PI * 2;
     m.position.set(Math.cos(a) * r, 0.04, Math.sin(a) * r); m.scale.set(0.8 + Math.random() * 0.6, 0.5 + Math.random() * 0.9, 0.8 + Math.random() * 0.6); m.rotation.z = (Math.random() - .5) * 0.4; scene.add(m); tufts.push(m); } }
 
-// батыр
-let mixer = null, walk = null, speedK = 0, walking = true, w = 1;
-walkBtn.onclick = () => { walking = !walking; walkBtn.textContent = walking ? '❚❚ Тоқтау' : '▶ Жүру'; };
-new GLTFLoader().loadAsync('../../models/heroes/bogenbay.glb', e => { if (e.total) loading.textContent = `Батыр жүктелуде… ${Math.round(e.loaded / e.total * 100)}%`; }).then(g => {
+// батыр: Tripo-риг + движения (идёт · осматривается · рубит саблей · стоит), «Авто» — дозор по степи
+let motion = null;
+const btns = MOTIONS.map(m => { const b = document.createElement('button'); b.className = 'mv' + (m.id === 'auto' ? ' on' : ''); b.textContent = m.kk; b.title = m.ru;
+  b.onclick = () => { if (!motion) return; motion.set(m.id); btns.forEach(x => x.classList.toggle('on', x === b)); }; moves.appendChild(b); return b; });
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.loadAsync('../../models/heroes/bogenbay.glb', e => { if (e.total) loading.textContent = `Батыр жүктелуде… ${Math.round(e.loaded / e.total * 100)}%`; }).then(g => {
   const hero = g.scene; hero.updateMatrixWorld(true);
   const box = new T.Box3().setFromObject(hero), k = 1.85 / ((box.max.y - box.min.y) * 0.91); // рост до верха шлема ≈ 1.85 м (перо не в счёт)
-  hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);
+  motion = createHeroMotion(T, g, k);
+  hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);   // стопы — ровно на земле
   hero.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  mixer = new T.AnimationMixer(hero); walk = mixer.clipAction(g.animations[0]); walk.play();
-  speedK = 0.306 * k; loading.remove();
+  loading.remove();
 }).catch(e => { console.warn('Батыр (GLB) не загрузился', e); loading.textContent = 'Модель жүктелмеді · не загрузилась'; });
 
 const clock = new T.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta()); idle += dt; if (idle > 6) controls.autoRotate = true;
-  if (mixer) { w += ((walking ? 1 : 0) - w) * Math.min(1, dt * 3); walk.setEffectiveWeight(Math.max(0.0001, w)); walk.setEffectiveTimeScale(Math.max(0.05, w)); if (w < 0.02) walk.time = 0; mixer.update(dt);
-    const d = speedK * w * dt; tex.offset.y -= d / 2.8; tufts.forEach(m => { m.position.z -= d; if (m.position.z < -9.5) m.position.z += 19; }); }
+  if (motion) { motion.update(dt);
+    const d = motion.speed() * dt; if (d) { tex.offset.y -= d / 2.8; tufts.forEach(m => { m.position.z -= d; if (m.position.z < -9.5) m.position.z += 19; }); } }
   controls.update(); renderer.render(scene, camera);
 });
 </script>
