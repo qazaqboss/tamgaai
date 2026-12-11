@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.149.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.149.0/examples/jsm/"}}</script>
+<script type="module">
+// Низ модели: спереди (до ymax) и вид сверху на срез y < ymax; сетка 1 см, красные — каждые 5 см. ?src=..&ymax=0.25
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), YM = +(Q.get('ymax') ?? 0.25);
+const g = await new GLTFLoader().loadAsync(Q.get('src')); const m = g.scene;
+m.traverse(o => { if (o.isMesh) { o.material.clippingPlanes = [new T.Plane(new T.Vector3(0, -1, 0), YM)]; o.material.side = T.DoubleSide; } });
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1500, 700); r.localClippingEnabled = true; r.outputEncoding = T.sRGBEncoding; document.body.appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color(0x222222); sc.add(new T.HemisphereLight(0xffffff, 0x666666, 1.2)); sc.add(m);
+const L = (a, b, c) => sc.add(new T.Line(new T.BufferGeometry().setFromPoints([a, b]), new T.LineBasicMaterial({ color: c, depthTest: false, transparent: true, opacity: 0.6 })));
+for (let y = 0; y <= YM + 1e-4; y += 0.01) L(new T.Vector3(-0.3, y, 0.4), new T.Vector3(0.3, y, 0.4), Math.round(y * 100) % 5 ? 0x00ff88 : 0xff3355);
+for (let x = -0.3; x <= 0.3001; x += 0.01) { const c = Math.abs(Math.round(x * 100)) % 5 ? 0x00ffff : 0xff3355; L(new T.Vector3(x, YM + 0.01, -0.3), new T.Vector3(x, YM + 0.01, 0.3), c); L(new T.Vector3(-0.3, YM + 0.01, x), new T.Vector3(0.3, YM + 0.01, x), c); }
+r.autoClear = false; r.setScissorTest(true);
+{ r.setScissor(0, 0, 750, 700); r.setViewport(0, 0, 750, 700); r.clear(); const h = 0.6 * 700 / 750; const c = new T.OrthographicCamera(-0.3, 0.3, YM + 0.02, YM + 0.02 - h, -5, 5); c.position.set(0, 0, 2); c.lookAt(0, 0, 0); r.render(sc, c); }
+{ r.setScissor(750, 0, 750, 700); r.setViewport(750, 0, 750, 700); r.clear(); const c = new T.OrthographicCamera(-0.3, 0.3, 0.3 * 700 / 750, -0.3 * 700 / 750, -5, 5); c.position.set(0, 3, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); r.render(sc, c); }
+window.READY = true;
+</script>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Қаз дауысты Қазыбек би Келдібекұлы — 3D және өмірбаян · TAMGA AI</title>
+<meta name="description" content="Қаз дауысты Қазыбек би Келдібекұлы (1667 — 1764): 3D-бейне және өмірбаян. Орта жүздің бас биі, атақты шешен әрі елші, «Жеті жарғыны» жасаушылардың бірі.">
+<meta property="og:title" content="Қаз дауысты Қазыбек би Келдібекұлы — 3D және өмірбаян">
+<meta property="og:description" content="Орта жүздің бас биі, атақты шешен әрі елші, «Жеті жарғыны» жасаушылардың бірі.">
+<meta property="og:image" content="https://tamgaai.vercel.app/images/heroes/kazybek.webp">
+<link rel="icon" href="../../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --gold: #C5A55A; --gold-hi: #F0D882; --gold-d: #8B6914; --ink: #e8e2d4; --sub: #8f8778; --bg: #080808; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--gold-hi); }
+  .serif { font-family: 'Playfair Display', Georgia, serif; }
+  .kicker { color: var(--gold); font-size: 10px; letter-spacing: .5em; text-transform: uppercase; }
+  .ru { color: var(--sub); font-size: .9em; font-style: italic; margin-top: .4em; }
+
+  /* ── первый экран: 3D ── */
+  #stage { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #2a2112 0%, #0c0a06 70%); }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  .top { position: absolute; top: 0; left: 0; right: 0; padding: 22px clamp(16px, 4vw, 48px); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .top a { pointer-events: auto; color: #777; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; }
+  .top a:hover { color: var(--gold); }
+  .intro { position: absolute; left: clamp(16px, 4vw, 48px); top: 70px; max-width: 460px; pointer-events: none; }
+  .intro h1 { font-size: clamp(34px, 6vw, 68px); line-height: 1.04; color: #fff; margin-top: 8px; }
+  .intro .meta { color: #bfae80; font-size: 13px; margin-top: 10px; }
+  .intro p.lead { margin-top: 14px; font-size: 15px; color: #ddd; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold); font-size: 11px; letter-spacing: .4em; text-transform: uppercase; pointer-events: none; }
+  .controls { position: absolute; bottom: 26px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 16px; }
+  .btn { border: 0; cursor: pointer; padding: 11px 22px; border-radius: 999px; font: 700 11px Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #000; background: linear-gradient(135deg, var(--gold), var(--gold-d)); text-decoration: none; display: inline-block; }
+  .btn.ghost { color: var(--gold-hi); background: rgba(12,10,6,.75); border: 1px solid var(--gold); backdrop-filter: blur(6px); }
+  .hint { position: absolute; bottom: 8px; right: 16px; font-size: 9px; color: #555; letter-spacing: .05em; pointer-events: none; }
+  @media (max-width: 720px) { .intro { top: 56px; right: 16px; } .intro p.lead { display: none; } }
+
+  /* ── биография ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 72px clamp(16px, 4vw, 40px) 100px; }
+  .head { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; margin-bottom: 80px; }
+  .head h2 { font-size: clamp(32px, 5vw, 60px); line-height: 1.05; color: #fff; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(197,165,90,.35); color: #E8C66A; font-size: 11px; }
+  .portrait { position: relative; display: flex; justify-content: center; }
+  .portrait::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(197,165,90,.28), rgba(197,165,90,0)); }
+  .portrait img { position: relative; width: 88%; max-width: 420px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 80px; }
+  .card { border: 1px solid rgba(197,165,90,.22); border-radius: 18px; padding: 26px; background: rgba(255,255,255,.025); }
+  .card.warm { background: linear-gradient(135deg, rgba(197,165,90,.10), rgba(197,165,90,.02)); border-color: rgba(197,165,90,.3); }
+  .card h3 { color: var(--gold-hi); font-size: 24px; margin-bottom: 10px; }
+  .card .kicker { margin-bottom: 10px; display: block; }
+  .rule { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+  .rule span { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(197,165,90,.5), transparent); }
+  ol.tl { list-style: none; position: relative; border-left: 1px solid rgba(197,165,90,.3); margin: 0 0 80px 12px; }
+  ol.tl li { position: relative; padding: 0 0 38px 34px; }
+  ol.tl li::before { content: ''; position: absolute; left: -8px; top: 9px; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d6, var(--gold) 60%, var(--gold-d)); box-shadow: 0 0 12px rgba(197,165,90,.6); }
+  .year { color: #E8C66A; font-size: clamp(22px, 3vw, 30px); }
+  .tl h4 { color: #fff; font-size: clamp(19px, 2.4vw, 24px); font-weight: 400; margin-top: 2px; }
+  .tl p { max-width: 760px; margin-top: 6px; color: #ddd; }
+  .tag { margin-left: 10px; vertical-align: middle; font: 600 9px Inter, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: #c9a46a; border: 1px solid rgba(201,164,106,.4); border-radius: 999px; padding: 2px 8px; }
+  .sources li { color: #bbb; font-size: 14px; margin-top: 6px; list-style: none; }
+  .note { color: #666; font-size: 12px; margin-top: 16px; }
+  footer { text-align: center; color: #555; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; padding: 40px 16px; border-top: 1px solid #1a1a1a; }
+  @media (max-width: 760px) { .head, .grid2 { grid-template-columns: 1fr; } .portrait { order: -1; } .portrait img { width: 70%; } }
+
+  .quote { border-left: 2px solid var(--gold); padding: 6px 0 6px 22px; margin: 0 0 80px; }
+  .quote p.q { font-size: clamp(18px, 2.2vw, 22px); color: #f3ead6; font-style: italic; line-height: 1.5; }
+  .quote .who { color: var(--sub); font-size: 12px; margin-top: 10px; }
+  .others { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 70px; }
+  .other { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid rgba(197,165,90,.22); background: rgba(255,255,255,.025); text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
+  .other:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .other.on { border-color: var(--gold); background: linear-gradient(135deg, rgba(197,165,90,.14), rgba(197,165,90,.03)); }
+  .other img { width: 54px; height: 76px; object-fit: contain; flex: none; }
+  .other b { display: block; font: 400 17px 'Playfair Display', Georgia, serif; color: #fff; }
+  .other small { color: var(--sub); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<section id="stage">
+  <div id="loading">Жүктелуде…</div>
+  <div class="top"><a href="../../">← TAMGA AI</a><a href="#bio">Өмірбаян ↓</a></div>
+  <div class="intro">
+    <p class="kicker">Батырлар мен билер · Герои и бии</p>
+    <h1 class="serif">Қазыбек<br>би</h1>
+    <p class="meta">1667 — 1764 · Орта жүз · Арғын · Қаракесек руы</p>
+    <p class="lead">Орта жүздің бас биі, атақты шешен әрі елші, «Жеті жарғыны» жасаушылардың бірі.</p>
+  </div>
+  <div class="controls">
+    <button class="btn" id="walkBtn">❚❚ Тоқтау</button>
+    <a class="btn ghost" href="#bio">📜 Өмірбаяны</a>
+  </div>
+  <p class="hint">Тартып айналдырыңыз · дөңгелекпен / екі саусақпен жақындатыңыз</p>
+</section>
+
+<main id="bio">
+  <section class="head">
+    <div>
+      <p class="kicker">Өмірбаян · Биография</p>
+      <h2 class="serif">Қаз дауысты Қазыбек би Келдібекұлы</h2>
+      <p style="color:#bfae80;margin-top:10px">Казыбек би Келдибекулы («Каз дауысты»)</p>
+      <div class="chips"><span class="chip">1667 — 1764</span><span class="chip">Орта жүз</span><span class="chip">Арғын · Қаракесек</span><span class="chip">Шешен · Елші</span></div>
+      <p style="margin-top:26px;font-size:18px;font-weight:300">Орта жүздің бас биі, атақты шешен әрі елші, «Жеті жарғыны» жасаушылардың бірі.</p>
+      <p class="ru">Главный бий Среднего жуза, знаменитый оратор и дипломат, один из составителей «Жеты жаргы».</p>
+    </div>
+    <div class="portrait"><img src="../../images/heroes/kazybek.webp" alt="Қаз дауысты Қазыбек би Келдібекұлы"></div>
+  </section>
+
+  <section class="grid2"><div class="card"><span class="kicker">Шыққан тегі</span><p>Қазыбек Келдібекұлы — Орта жүз Арғын тайпасының Қаракесек руынан, әкесі Келдібек те би болған. Көп дереккөз 1667 жылы Сырдария бойында туғанын айтады; кейбір деректер 1665 жылды және Қарқаралы өңірін атайды. Балалық, жастық шағы Ұлытау өңірінде өткен.</p><p class="ru">Происходил из рода Каракесек племени Аргын Среднего жуза; его отец Келдибек тоже был бием. Большинство источников называют 1667 год и берега Сырдарьи; некоторые — 1665 год и Каркаралинскую степь. Детство и юность провёл в краю Улытау.</p></div><div class="card"><span class="kicker">«Қаз дауысты»</span><p>Даусы алысқа естілетін зор әрі әуезді болғаны үшін халық оны «Қаз дауысты Қазыбек» атаған. Ол — дау шешкен төреші ғана емес, ханға ақыл қосқан кеңесші де болды.</p><p class="ru">За громкий и звучный голос народ прозвал его «Каз дауысты» — «с голосом гуся». Он был не только судьёй, но и советником ханов.</p></div></section>
+
+  <div class="rule"><p class="kicker" style="white-space:nowrap">Өмір жолы · Хронология</p><span></span></div>
+  <ol class="tl"><li><p class="year serif">1667</p><h4 class="serif">Дүниеге келуі <span class="tag">даулы · спорно</span></h4><p>Арғын тайпасының Қаракесек руында туған (кейбір деректерде — 1665).</p><p class="ru">Родился в роду Каракесек племени Аргын (по некоторым данным — в 1665 году).</p></li><li><p class="year serif">1680–1715</p><h4 class="serif">Тәуке хан тұсы <span class="tag">даулы · спорно</span></h4><p>Тәуке ханның билер кеңесінде Орта жүздің атынан сөйледі; «Жеті жарғыны» құрастырушылардың бірі саналады.</p><p class="ru">В совете биев при Тауке хане представлял Средний жуз; считается одним из составителей «Жеты жаргы».</p></li><li><p class="year serif">XVIII ғ.</p><h4 class="serif">Жоңғар ордасына елшілік <span class="tag">даулы · спорно</span></h4><p>Қалмақ билеушісі Қалдан Сереннің ордасына елші болып барып, аулынан айдалған тұтқындар мен малды қайтаруға қол жеткізгені айтылады. Атақты сөзі ел аузында сақталған.</p><p class="ru">По преданию, ездил послом в ставку джунгарского правителя Галдан-Церена и добился возвращения угнанных людей и скота. Его знаменитая речь сохранилась в устной традиции.</p></li><li><p class="year serif">1730–1760</p><h4 class="serif">Әбілмәмбет пен Абылай тұсы</h4><p>Әбілмәмбет пен Абылай хандардың тұсында ел ішіндегі дауларды шешіп, жоңғарларға қарсы бірлікті ұйымдастыруға атсалысты.</p><p class="ru">При ханах Абулмамбете и Абылае разрешал споры и участвовал в организации общенародной борьбы против джунгар.</p></li><li><p class="year serif">1764</p><h4 class="serif">Өмірінің соңы</h4><p>Дүниеден өтіп, Түркістандағы Қожа Ахмет Ясауи кесенесіне жерленді.</p><p class="ru">Скончался и был похоронен в Туркестане, в мавзолее Ходжи Ахмеда Яссауи.</p></li></ol>
+  <blockquote class="quote"><p class="q serif">«Біз қазақ деген мал баққан елміз, бірақ ешкімге соқтықпай жай жатқан елміз. Елімізден құт-береке қашпасын деп, жеріміздің шетін жау баспасын деп, найзаға үкі таққан елміз…»</p><p class="ru">«Мы — казахи, народ, что пасёт скот, но живёт мирно, никого не задевая. Чтобы не ушло из нашей земли благоденствие и враг не топтал её края, мы — народ, украсивший копьё перьями филина…»</p><p class="who">— Қалмақ ордасындағы сөзінен үзінді — ел аузындағы нұсқа · отрывок из речи в джунгарской ставке, устная версия</p></blockquote>
+  <section class="grid2"><div class="card warm"><h3 class="serif">Тарихшылардың пікірі</h3><p>Қазыбек би туралы деректердің басым бөлігі ел аузындағы аңыздар мен шежіре арқылы жеткен. Туған жылы (1665 не 1667) мен туған жері әр дереккөзде әр түрлі; Жоңғар ордасындағы атақты сөзі де бірнеше ауызша нұсқада белгілі.</p><p class="ru">Большая часть сведений о Казыбек би дошла через предания и шежіре. Год (1665 или 1667) и место рождения в источниках различаются, а его знаменитая речь в джунгарской ставке известна в нескольких устных вариантах.</p></div><div class="card warm"><h3 class="serif">Мұрасы</h3><p>Қазыбек би — шешендік пен дипломатияның үлгісі. 2017 жылы оның туғанына 350 жыл толуы ел көлемінде аталып өтті. Есімі көшелер мен мектептерге берілген.</p><p class="ru">Казыбек би — образец красноречия и дипломатии. В 2017 году его 350-летие отмечалось на государственном уровне; его имя носят улицы и школы.</p></div></section>
+
+  <section class="card">
+    <span class="kicker">Дереккөздер · Источники</span>
+    <ul class="sources"><li>• <a href="https://e-history.kz/en/prominent-figures/show/12746" target="_blank" rel="noopener noreferrer">Kazybek Bi — e-history.kz</a></li><li>• <a href="https://e-history.kz/en/news/show/8181" target="_blank" rel="noopener noreferrer">Kazybek bi — the great Kazakh diplomat — e-history.kz</a></li><li>• <a href="https://akorda.kz/en/events/astana_kazakhstan/astana_other_events/participation-of-gulshara-abdykalikova-kazakhstans-state-secretary-in-the-jubilee-event-on-the-350th-anniversary-of-kaz-dauysty-kazybek-biy-" target="_blank" rel="noopener noreferrer">Қаз дауысты Қазыбек бидің 350 жылдығы — Akorda</a></li><li>• <a href="https://astanatimes.com/?p=62845" target="_blank" rel="noopener noreferrer">Kazakhstan Celebrates 355 Years of Kazybek Bi — The Astana Times</a></li><li>• <a href="https://www.nur.kz/family/school/1777371-istoriceskie-mavzolei-kazahstana/" target="_blank" rel="noopener noreferrer">Исторические мавзолеи Казахстана — nur.kz</a></li></ul>
+    <p class="note">Даталар шамамен берілген; ел аузындағы деректер мен құжаттар әр түрлі болуы мүмкін. · Даты приблизительные; сведения преданий и документов могут расходиться.</p>
+  </section>
+
+  <div class="rule" style="margin-top:70px"><p class="kicker" style="white-space:nowrap">Басқа тұлғалар · Другие</p><span></span></div><div class="others" style="margin-top:0"><a class="other" href="../bogenbay/"><img src="../../images/heroes/bogenbay.webp" alt="Қанжығалы Бөгенбай батыр" loading="lazy"><span><b>Қанжығалы Бөгенбай батыр</b><small>шамамен 1680 — 1778 · Батыр · Орта жүз</small></span></a><a class="other" href="../tole/"><img src="../../images/heroes/tole.webp" alt="Төле би" loading="lazy"><span><b>Төле би</b><small>1663 — 1756 · Би · Ұлы жүз</small></span></a><a class="other on" href="../kazybek/"><img src="../../images/heroes/kazybek.webp" alt="Қазыбек би" loading="lazy"><span><b>Қазыбек би</b><small>1667 — 1764 · Би · Орта жүз</small></span></a><a class="other" href="../aiteke/"><img src="../../images/heroes/aiteke.webp" alt="Әйтеке би" loading="lazy"><span><b>Әйтеке би</b><small>1644 — 1700 · Би · Кіші жүз</small></span></a></div>
+
+  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:50px">
+    <a class="btn" href="#stage">◈ 3D-ге оралу</a>
+    <a class="btn ghost" href="../../">TAMGA AI басты бет</a>
+  </div>
+</main>
+<footer>© TAMGA AI · 3D-модель: Tripo негізінде, қаңқа мен жүріс — TAMGA AI</footer>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.149.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.149.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const HERO = {"model": "../../models/heroes/kazybek.glb", "height": 1.72, "fit": 0.88, "stride": 0.1791};
+
+const stage = document.getElementById('stage'), loading = document.getElementById('loading'), walkBtn = document.getElementById('walkBtn');
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new T.Scene(); scene.fog = new T.Fog(0x14100a, 9, 22);
+const camera = new T.PerspectiveCamera(42, 1, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0); controls.enableDamping = true; controls.minDistance = 1.8; controls.maxDistance = 11; controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.6; controls.enablePan = false;
+camera.position.set(2.1, 1.5, 3.5);
+let idle = 0; controls.addEventListener('start', () => { controls.autoRotate = false; idle = 0; });
+const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (w < 720) { controls.target.set(0, 0.9, 0); } };
+new ResizeObserver(resize).observe(stage); resize();
+
+const sun = new T.DirectionalLight(0xffe2b0, 1.35); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1 }); sun.shadow.bias = -0.0005; scene.add(sun);
+scene.add(new T.HemisphereLight(0xfff2d8, 0x2a1e0e, 0.55));
+const rim = new T.DirectionalLight(0xC5A55A, 0.6); rim.position.set(-4, 3, -4); scene.add(rim);
+
+// степь: земля и трава «едут» навстречу шагу — герой идёт на месте и всегда в кадре
+const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#4e4526'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const x = Math.random() * 512, y = Math.random() * 512, l = 2 + Math.random() * 7;
+    g.strokeStyle = ['#6b5f33', '#57502b', '#7d6e3b', '#4a4426', '#8a7a44'][i % 5]; g.globalAlpha = 0.35 + Math.random() * 0.4; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 3, y - l); g.stroke(); }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(10, 10); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; })();
+const ground = new T.Mesh(new T.CircleGeometry(14, 72), new T.MeshStandardMaterial({ map: tex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const tufts = []; { const gm = new T.MeshStandardMaterial({ color: 0x5a4f26, roughness: 1, side: T.DoubleSide }), geo = new T.ConeGeometry(0.012, 0.14, 3, 1, true);
+  for (let i = 0; i < 420; i++) { const m = new T.Mesh(geo, gm); const r = 0.6 + Math.sqrt(Math.random()) * 9, a = Math.random() * Math.PI * 2;
+    m.position.set(Math.cos(a) * r, 0.04, Math.sin(a) * r); m.scale.set(0.8 + Math.random() * 0.6, 0.5 + Math.random() * 0.9, 0.8 + Math.random() * 0.6); m.rotation.z = (Math.random() - .5) * 0.4; scene.add(m); tufts.push(m); } }
+
+let mixer = null, walk = null, speedK = 0, walking = true, w = 1;
+walkBtn.onclick = () => { walking = !walking; walkBtn.textContent = walking ? '❚❚ Тоқтау' : '▶ Жүру'; };
+new GLTFLoader().loadAsync(HERO.model, e => { if (e.total) loading.textContent = `Жүктелуде… ${Math.round(e.loaded / e.total * 100)}%`; }).then(g => {
+  const hero = g.scene; hero.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(hero), k = HERO.height / ((box.max.y - box.min.y) * HERO.fit); // рост без головного убора
+  hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);
+  hero.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  mixer = new T.AnimationMixer(hero); walk = mixer.clipAction(g.animations[0]); walk.play();
+  speedK = HERO.stride * k; loading.remove();
+}).catch(e => { console.warn('Модель (GLB) не загрузилась', e); loading.textContent = 'Модель жүктелмеді · не загрузилась'; });
+
+const clock = new T.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta()); idle += dt; if (idle > 6) controls.autoRotate = true;
+  if (mixer) { w += ((walking ? 1 : 0) - w) * Math.min(1, dt * 3); walk.setEffectiveWeight(Math.max(0.0001, w)); walk.setEffectiveTimeScale(Math.max(0.05, w)); if (w < 0.02) walk.time = 0; mixer.update(dt);
+    const d = speedK * w * dt; tex.offset.y -= d / 2.8; tufts.forEach(m => { m.position.z -= d; if (m.position.z < -9.5) m.position.z += 19; }); }
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

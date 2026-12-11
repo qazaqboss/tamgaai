@@ -19,12 +19,13 @@ export const MOTIONS = [
 const PATROL = [['walk', 7], ['look_around', 6.5], ['walk', 6], ['slash', 0], ['idle', 4]];
 
 function stripRootDrift(T, clip) {
+  if (clip.__drift != null) return clip.__drift;   // GLTF кэшируется: клип уже выпрямлен при первом показе — не обнулять скорость
   for (const tr of clip.tracks) {
     if (!/(^|\.)Hip\.position$/.test(tr.name) && !tr.name.endsWith('Hip.position')) continue;
     const v = tr.values, t = tr.times, n = t.length, D = t[n - 1] - t[0] || 1;
     const d = [v[(n - 1) * 3] - v[0], v[(n - 1) * 3 + 1] - v[1], v[(n - 1) * 3 + 2] - v[2]];
     for (let i = 0; i < n; i++) { const f = (t[i] - t[0]) / D; for (let c = 0; c < 3; c++) v[i * 3 + c] -= d[c] * f; }
-    return Math.hypot(d[0], d[1], d[2]) / clip.duration;   // ед. модели (в пространстве родителя бедра) в секунду
+    return (clip.__drift = Math.hypot(d[0], d[1], d[2]) / clip.duration);   // ед. модели (в пространстве родителя бедра) в секунду
   }
   return 0;
 }

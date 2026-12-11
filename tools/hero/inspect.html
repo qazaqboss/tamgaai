@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.149.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.149.0/examples/jsm/"}}</script>
+<script type="module">
+// Осмотр исходника Tripo: габариты, профиль по высоте, вид спереди / сбоку / сзади с сеткой 5 см (красные — каждые 10 см).
+// ?src=aiteke_src.glb
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), SRC = Q.get('src');
+const g = await new GLTFLoader().loadAsync(SRC); const m = g.scene; m.updateMatrixWorld(true);
+let mesh, cnt = 0; m.traverse(o => { if (o.isMesh) { mesh = o; cnt++; } });
+const box = new T.Box3().setFromObject(m), p = mesh.geometry.attributes.position;
+const prof = []; for (let k = 0; k < 24; k++) { const y0 = box.min.y + (box.max.y - box.min.y) * k / 24, y1 = y0 + (box.max.y - box.min.y) / 24; let xmin = 9, xmax = -9, zmin = 9, zmax = -9, n = 0;
+  for (let i = 0; i < p.count; i += 5) { const y = p.getY(i); if (y < y0 || y >= y1) continue; n++; const x = p.getX(i), z = p.getZ(i); xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); zmin = Math.min(zmin, z); zmax = Math.max(zmax, z); }
+  prof.push(`${y0.toFixed(3)} n=${n} x ${xmin.toFixed(3)}..${xmax.toFixed(3)} z ${zmin.toFixed(3)}..${zmax.toFixed(3)}`); }
+window.OUT = { meshes: cnt, verts: p.count, tris: mesh.geometry.index?.count / 3, box: [box.min.toArray().map(v => +v.toFixed(3)), box.max.toArray().map(v => +v.toFixed(3))], mat: Object.keys(mesh.material).filter(k => /map$/i.test(k) && mesh.material[k]), prof };
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1500, 1000); r.outputEncoding = T.sRGBEncoding; document.body.appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color(0x1a1a1a); sc.add(new T.HemisphereLight(0xffffff, 0x888888, 1.3)); sc.add(m);
+const H = box.max.y, W = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.6 + 0.05;
+const lines = new T.Group(); const L = (a, b, c) => lines.add(new T.Line(new T.BufferGeometry().setFromPoints([a, b]), new T.LineBasicMaterial({ color: c, transparent: true, opacity: 0.5, depthTest: false })));
+const col = v => Math.abs(Math.round(v * 100)) % 10 ? 0x00c0ff : 0xff3060;
+for (let y = 0; y <= H + 0.0001; y += 0.05) { L(new T.Vector3(-W, y, 1), new T.Vector3(W, y, 1), col(y)); L(new T.Vector3(1, y, -W), new T.Vector3(1, y, W), col(y)); }
+for (let x = -Math.floor(W * 20) / 20; x <= W; x += 0.05) { L(new T.Vector3(x, 0, 1), new T.Vector3(x, H, 1), col(x)); L(new T.Vector3(1, 0, x), new T.Vector3(1, H, x), col(x)); }
+sc.add(lines); lines.renderOrder = 9; r.autoClear = false; r.setScissorTest(true);
+const view = (i, pos) => { r.setScissor(i * 500, 0, 500, 1000); r.setViewport(i * 500, 0, 500, 1000); r.clear(); const hh = H + 0.02, c = new T.OrthographicCamera(-hh * 0.25, hh * 0.25, hh, 0, -5, 5); c.position.copy(pos); c.lookAt(0, pos.y, 0); r.render(sc, c); };
+view(0, new T.Vector3(0, 0, 2)); view(1, new T.Vector3(2, 0, 0)); lines.visible = false; view(2, new T.Vector3(0, 0, -2));
+window.READY = true;
+</script>

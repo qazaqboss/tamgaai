@@ -16,3 +16,6 @@ tools/hero/*.glb
 tools/horse/tex/
 # личные файлы шежіре
 docs/shezhire-baiterek-aset*.pdf
+# исходники Tripo для героев (60–70 МБ каждый) — в репозитории только оптимизированные models/heroes/*.glb
+models/*Би/
+tools/hero/out/
