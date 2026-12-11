@@ -4372,6 +4372,7 @@
 
         function App() {
             const [currentScreen, setCurrentScreen] = useState(SCREENS.HOME);
+            const [heroId, setHeroId] = useState('bogenbay');
             const [showSubmitModal, setShowSubmitModal] = useState(false);
             const [selectedTribe, setSelectedTribe] = useState(null);
 
@@ -4461,9 +4462,9 @@
                     ) : currentScreen === SCREENS.ATLAS ? (
                         <Atlas3DScreen onBack={goHome} />
                     ) : currentScreen === SCREENS.HEROES ? (
-                        <HeroesScreen onBack={goHome} onBio={() => goTo(SCREENS.HERO_BIO)} />
+                        <HeroesScreen onBack={goHome} startId={heroId} onBio={(id) => { setHeroId(id); goTo(SCREENS.HERO_BIO); }} />
                     ) : currentScreen === SCREENS.HERO_BIO ? (
-                        <HeroBioScreen onBack={() => goTo(SCREENS.HEROES)} />
+                        <HeroBioScreen heroId={heroId} onBack={() => goTo(SCREENS.HEROES)} />
                     ) : currentScreen === SCREENS.CUSTOMS ? (
                         <CustomsScreen onBack={goHome} />
                     ) : currentScreen === SCREENS.TOKEN_INFO ? (
@@ -5379,8 +5380,383 @@
         };
 
         // ═════════════════════  БАТЫРЛАР — 3D герои  ═════════════════════
+        // билер — данные генерирует tools/hero/make_pages.py --spa из tools/hero/heroes_data.py
+        const HEROES_EXTRA = [
+ {
+  "id": "tole",
+  "model": "models/heroes/tole.glb",
+  "height": 1.72,
+  "fit": 0.87,
+  "stride": 0.1791,
+  "kind": "bi",
+  "kk": "Төле би",
+  "full": "Төле би Әлібекұлы",
+  "ru": "Толе би Алибекулы",
+  "years": "1663 — 1756",
+  "origin": "Ұлы жүз · Дулат · Жаныс руы",
+  "chips": [
+   "1663 — 1756",
+   "Ұлы жүз",
+   "Дулат · Жаныс",
+   "Жеті жарғы"
+  ],
+  "lead": "Ұлы жүздің бас биі, Тәуке ханның ақылшысы, «Жеті жарғыны» құрастырушылардың бірі.",
+  "facts": [
+   [
+    "⚖",
+    "Ұлы жүздің бас биі",
+    "Ел арасындағы дау-дамайды әділ шешіп, бүкіл Ұлы жүзге беделі жүрген би."
+   ],
+   [
+    "📜",
+    "Жеті жарғы",
+    "Тәуке хан тұсындағы әдет-ғұрып заңдарын құрастырушылардың бірі саналады."
+   ],
+   [
+    "🕊",
+    "Қарлығаш би",
+    "Аңыз бойынша киіз үйге ұя салған қарлығаштың ұясын бұздырмаған — содан «Қарлығаш би» атанған."
+   ],
+   [
+    "🤝",
+    "Ел бірлігі",
+    "Жоңғар шапқыншылығы жылдарында ел бірлігін сақтауға үндеген."
+   ]
+  ],
+  "ru_note": "Главный бий Старшего жуза, советник Тауке хана, один из составителей свода законов «Жеты жаргы»."
+ },
+ {
+  "id": "kazybek",
+  "model": "models/heroes/kazybek.glb",
+  "height": 1.72,
+  "fit": 0.88,
+  "stride": 0.1791,
+  "kind": "bi",
+  "kk": "Қазыбек би",
+  "full": "Қаз дауысты Қазыбек би Келдібекұлы",
+  "ru": "Казыбек би Келдибекулы («Каз дауысты»)",
+  "years": "1667 — 1764",
+  "origin": "Орта жүз · Арғын · Қаракесек руы",
+  "chips": [
+   "1667 — 1764",
+   "Орта жүз",
+   "Арғын · Қаракесек",
+   "Шешен · Елші"
+  ],
+  "lead": "Орта жүздің бас биі, атақты шешен әрі елші, «Жеті жарғыны» жасаушылардың бірі.",
+  "facts": [
+   [
+    "🗣",
+    "Қаз дауысты",
+    "Даусы зор, сөзі өткір болғандықтан халық оны «Қаз дауысты Қазыбек» атаған."
+   ],
+   [
+    "🕊",
+    "Елші",
+    "Жоңғар билеушісінің ордасына барып, тұтқындар мен малды қайтаруға қол жеткізгені айтылады."
+   ],
+   [
+    "📜",
+    "Жеті жарғы",
+    "Төле би мен Әйтеке бимен бірге Тәуке ханның заңдарын құрастырушылардың бірі саналады."
+   ],
+   [
+    "🏛",
+    "Түркістан",
+    "Қожа Ахмет Ясауи кесенесінде жерленген."
+   ]
+  ],
+  "ru_note": "Главный бий Среднего жуза, знаменитый оратор и дипломат, один из составителей «Жеты жаргы»."
+ },
+ {
+  "id": "aiteke",
+  "model": "models/heroes/aiteke.glb",
+  "height": 1.72,
+  "fit": 0.9,
+  "stride": 0.1693,
+  "kind": "bi",
+  "kk": "Әйтеке би",
+  "full": "Әйтеке би Байбекұлы",
+  "ru": "Айтеке би Байбекулы",
+  "years": "1644 — 1700",
+  "origin": "Кіші жүз · Әлім · Тортқара руы",
+  "chips": [
+   "1644 — 1700",
+   "Кіші жүз",
+   "Әлім · Тортқара",
+   "Жеті жарғы"
+  ],
+  "lead": "Кіші жүздің беделді биі, Тәуке ханның кеңесшісі; «Жеті жарғыдағы» құн туралы баптарды қалыптастырушы деп саналады.",
+  "facts": [
+   [
+    "⚖",
+    "Кіші жүздің биі",
+    "Кіші жүз руларының дауын шешіп, ел бірлігін жақтаған би."
+   ],
+   [
+    "📜",
+    "Құн туралы баптар",
+    "«Жеті жарғыдағы» «Сүйек құны» мен «Өнер құны» бөлімдері оның есімімен байланыстырылады."
+   ],
+   [
+    "🤝",
+    "Тәуке кеңесі",
+    "Тәуке ханның жанындағы билер кеңесінде Кіші жүздің өкілі болған."
+   ],
+   [
+    "🏛",
+    "Нұрата",
+    "Нұратада (Өзбекстан) жерленген, кесенесі бар."
+   ]
+  ],
+  "ru_note": "Знаменитый бий Младшего жуза, советник Тауке хана; с его именем связывают разделы «Жеты жаргы» о куне."
+ }
+];
+        const HERO_BIOS_EXTRA = {
+ "tole": {
+  "origin": [
+   [
+    "Шыққан тегі",
+    "Төле Әлібекұлы — Ұлы жүз Дулат тайпасының Жаныс руынан, әкесі Әлібек те би болған. Көп дереккөз 1663 жылы Жетісуда, Жайсаң жайлауында (қазіргі Жамбыл облысы, Шу ауданы) туғанын айтады; кейбір деректер 1657 жылды атайды.",
+    "Происходил из рода Жаныс племени Дулат Старшего жуза; его отец Алибек тоже был бием. Большинство источников называют 1663 год и урочище Жайсан в Жетысу (ныне Шуский район Жамбылской области); некоторые — 1657 год."
+   ],
+   [
+    "Шешендігі",
+    "Жастайынан тапқырлығы мен шешендігімен көзге түсіп, ерте би атанғаны айтылады. Ел аузында оның қысқа да нұсқа билік сөздері көп сақталған.",
+    "С юности славился находчивостью и красноречием и рано стал бием. В народе сохранилось много его кратких и метких судебных изречений."
+   ]
+  ],
+  "timeline": [
+   [
+    "1663",
+    "Дүниеге келуі",
+    "Жетісуда, Дулат тайпасының Жаныс руында туған (кейбір деректерде — 1657).",
+    "Родился в Жетысу в роду Жаныс племени Дулат (по некоторым данным — в 1657 году).",
+    true
+   ],
+   [
+    "1680–1715",
+    "Тәуке хан тұсы",
+    "Тәуке ханның жанындағы билер кеңесінде Ұлы жүздің атынан сөйлеп, ханның ақылшысы болды.",
+    "При Тауке хане входил в совет биев как представитель Старшего жуза и был советником хана."
+   ],
+   [
+    "XVII ғ. соңы",
+    "«Жеті жарғы»",
+    "Қазақ әдет-ғұрып заңдарының жинағын құрастырушылардың бірі саналады. Жинақтың түпнұсқасы сақталмаған, жасалған уақыты мен авторлары туралы пікірлер әр түрлі.",
+    "Считается одним из составителей свода обычного права казахов. Оригинал свода не сохранился, время составления и круг авторов оцениваются по-разному.",
+    true
+   ],
+   [
+    "1723",
+    "Ақтабан шұбырынды",
+    "Жоңғар шапқыншылығының ауыр жылдарында Ұлы жүз жұртын ұйыстырып, ел бірлігін сақтауға күш салды.",
+    "В тяжёлые годы джунгарского нашествия сплачивал людей Старшего жуза и призывал к единству."
+   ],
+   [
+    "1740 жж.",
+    "Ташкент",
+    "Деректер бойынша 1740 жылдары бірнеше жыл Ташкентті басқарған (кей деректерде 1743–1749).",
+    "По источникам, в 1740-х годах несколько лет управлял Ташкентом (по одной из версий — в 1743–1749).",
+    true
+   ],
+   [
+    "1756",
+    "Өмірінің соңы",
+    "Ақбұрхан ордасында (қазіргі Түркістан облысы, Төле би ауданы) дүниеден өтті. Ташкенттегі Қалдырғаш би кесенесіне жерленгені айтылады.",
+    "Скончался в ставке Акбурхан (ныне Толебийский район Туркестанской области). По преданию, похоронен в Ташкенте, в мавзолее Калдыргач-бия."
+   ]
+  ],
+  "debate": [
+   "Тарихшылардың пікірі",
+   "Төле биге телінетін сөздердің көбі ел аузында сақталған, жазба деректер аз. «Жеті жарғының» мәтіні бізге толық жетпеген, сондықтан оны кімдердің, қашан құрастырғаны туралы пікір бір емес. Ташкенттегі Қалдырғаш би кесенесін кейбір өзбек ғалымдары XV ғасырға жатқызады, сондықтан онда нақты кім жерленгені әлі де талас тудырады.",
+   "Многие изречения Толе би дошли через устную традицию, письменных источников мало. Текст «Жеты жаргы» полностью не сохранился, поэтому мнения о его авторах и времени составления расходятся. Часть узбекских учёных датирует мавзолей Калдыргач-бия в Ташкенте XV веком, и вопрос о том, кто в нём похоронен, остаётся спорным."
+  ],
+  "legacy": [
+   "Мұрасы",
+   "Төле би — әділдік пен ел бірлігінің символы. Түркістан облысындағы Төле би ауданы, Алматы мен басқа қалалардағы көшелер оның есімімен аталады. Оның «Қарлығаш би» атануы туралы аңыз ұрпақтан ұрпаққа айтылып келеді.",
+   "Толе би — символ справедливости и единства. Его имя носят Толебийский район Туркестанской области и улицы Алматы и других городов, а легенда о «Ласточкином бие» передаётся из поколения в поколение."
+  ],
+  "sources": [
+   [
+    "Tole Bi — Wikipedia",
+    "https://en.wikipedia.org/wiki/Tole_Bi"
+   ],
+   [
+    "Mausoleum of Kaldirgach-Biy — Eurasia Travel",
+    "https://eurasia.travel/uzbekistan/tashkent/mausoleum-of-kaldirgach-biy/"
+   ],
+   [
+    "Kaldirgochbiy mausoleum — Tashkent City Administration",
+    "https://tashkent.uz/en/city/interesting-places/14"
+   ],
+   [
+    "Өзбектер Төле биді «Қалдырғаш би» деп неге атайды — Informburo",
+    "https://informburo.kz/kaz/zbekter-tle-bid-aldiroch-bi-dep-nege-ataydy.html"
+   ]
+  ]
+ },
+ "kazybek": {
+  "origin": [
+   [
+    "Шыққан тегі",
+    "Қазыбек Келдібекұлы — Орта жүз Арғын тайпасының Қаракесек руынан, әкесі Келдібек те би болған. Көп дереккөз 1667 жылы Сырдария бойында туғанын айтады; кейбір деректер 1665 жылды және Қарқаралы өңірін атайды. Балалық, жастық шағы Ұлытау өңірінде өткен.",
+    "Происходил из рода Каракесек племени Аргын Среднего жуза; его отец Келдибек тоже был бием. Большинство источников называют 1667 год и берега Сырдарьи; некоторые — 1665 год и Каркаралинскую степь. Детство и юность провёл в краю Улытау."
+   ],
+   [
+    "«Қаз дауысты»",
+    "Даусы алысқа естілетін зор әрі әуезді болғаны үшін халық оны «Қаз дауысты Қазыбек» атаған. Ол — дау шешкен төреші ғана емес, ханға ақыл қосқан кеңесші де болды.",
+    "За громкий и звучный голос народ прозвал его «Каз дауысты» — «с голосом гуся». Он был не только судьёй, но и советником ханов."
+   ]
+  ],
+  "timeline": [
+   [
+    "1667",
+    "Дүниеге келуі",
+    "Арғын тайпасының Қаракесек руында туған (кейбір деректерде — 1665).",
+    "Родился в роду Каракесек племени Аргын (по некоторым данным — в 1665 году).",
+    true
+   ],
+   [
+    "1680–1715",
+    "Тәуке хан тұсы",
+    "Тәуке ханның билер кеңесінде Орта жүздің атынан сөйледі; «Жеті жарғыны» құрастырушылардың бірі саналады.",
+    "В совете биев при Тауке хане представлял Средний жуз; считается одним из составителей «Жеты жаргы».",
+    true
+   ],
+   [
+    "XVIII ғ.",
+    "Жоңғар ордасына елшілік",
+    "Қалмақ билеушісі Қалдан Сереннің ордасына елші болып барып, аулынан айдалған тұтқындар мен малды қайтаруға қол жеткізгені айтылады. Атақты сөзі ел аузында сақталған.",
+    "По преданию, ездил послом в ставку джунгарского правителя Галдан-Церена и добился возвращения угнанных людей и скота. Его знаменитая речь сохранилась в устной традиции.",
+    true
+   ],
+   [
+    "1730–1760",
+    "Әбілмәмбет пен Абылай тұсы",
+    "Әбілмәмбет пен Абылай хандардың тұсында ел ішіндегі дауларды шешіп, жоңғарларға қарсы бірлікті ұйымдастыруға атсалысты.",
+    "При ханах Абулмамбете и Абылае разрешал споры и участвовал в организации общенародной борьбы против джунгар."
+   ],
+   [
+    "1764",
+    "Өмірінің соңы",
+    "Дүниеден өтіп, Түркістандағы Қожа Ахмет Ясауи кесенесіне жерленді.",
+    "Скончался и был похоронен в Туркестане, в мавзолее Ходжи Ахмеда Яссауи."
+   ]
+  ],
+  "quote": [
+   "«Біз қазақ деген мал баққан елміз, бірақ ешкімге соқтықпай жай жатқан елміз. Елімізден құт-береке қашпасын деп, жеріміздің шетін жау баспасын деп, найзаға үкі таққан елміз…»",
+   "«Мы — казахи, народ, что пасёт скот, но живёт мирно, никого не задевая. Чтобы не ушло из нашей земли благоденствие и враг не топтал её края, мы — народ, украсивший копьё перьями филина…»",
+   "Қалмақ ордасындағы сөзінен үзінді — ел аузындағы нұсқа · отрывок из речи в джунгарской ставке, устная версия"
+  ],
+  "debate": [
+   "Тарихшылардың пікірі",
+   "Қазыбек би туралы деректердің басым бөлігі ел аузындағы аңыздар мен шежіре арқылы жеткен. Туған жылы (1665 не 1667) мен туған жері әр дереккөзде әр түрлі; Жоңғар ордасындағы атақты сөзі де бірнеше ауызша нұсқада белгілі.",
+   "Большая часть сведений о Казыбек би дошла через предания и шежіре. Год (1665 или 1667) и место рождения в источниках различаются, а его знаменитая речь в джунгарской ставке известна в нескольких устных вариантах."
+  ],
+  "legacy": [
+   "Мұрасы",
+   "Қазыбек би — шешендік пен дипломатияның үлгісі. 2017 жылы оның туғанына 350 жыл толуы ел көлемінде аталып өтті. Есімі көшелер мен мектептерге берілген.",
+   "Казыбек би — образец красноречия и дипломатии. В 2017 году его 350-летие отмечалось на государственном уровне; его имя носят улицы и школы."
+  ],
+  "sources": [
+   [
+    "Kazybek Bi — e-history.kz",
+    "https://e-history.kz/en/prominent-figures/show/12746"
+   ],
+   [
+    "Kazybek bi — the great Kazakh diplomat — e-history.kz",
+    "https://e-history.kz/en/news/show/8181"
+   ],
+   [
+    "Қаз дауысты Қазыбек бидің 350 жылдығы — Akorda",
+    "https://akorda.kz/en/events/astana_kazakhstan/astana_other_events/participation-of-gulshara-abdykalikova-kazakhstans-state-secretary-in-the-jubilee-event-on-the-350th-anniversary-of-kaz-dauysty-kazybek-biy-"
+   ],
+   [
+    "Kazakhstan Celebrates 355 Years of Kazybek Bi — The Astana Times",
+    "https://astanatimes.com/?p=62845"
+   ],
+   [
+    "Исторические мавзолеи Казахстана — nur.kz",
+    "https://www.nur.kz/family/school/1777371-istoriceskie-mavzolei-kazahstana/"
+   ]
+  ]
+ },
+ "aiteke": {
+  "origin": [
+   [
+    "Шыққан тегі",
+    "Әйтеке Байбекұлы — Кіші жүз Әлім тайпасының Тортқара руынан. Дереккөздердің көбі оның 1644 жылы туғанын айтады; бір дерек туған жері ретінде Қызылша мекенін атайды. Тортқара ауылдары ол кезде Нұрата тауының маңын қоныстанған.",
+    "Происходил из рода Торткара племени Алим Младшего жуза. Большинство источников называют 1644 год рождения; в одном из них местом рождения указана местность Кызылша. Аулы торткара в то время кочевали у гор Нурата."
+   ],
+   [
+    "Шешендігі",
+    "Жасынан тапқыр, шешен болып, дау шешуде әділдігімен танылған. Ел аузында оның билік айтқан тұстары мен нақыл сөздері сақталған.",
+    "С юности был находчив и красноречив и славился справедливостью в разрешении споров; в народе сохранились его решения и изречения."
+   ]
+  ],
+  "timeline": [
+   [
+    "1644",
+    "Дүниеге келуі",
+    "Кіші жүз Әлім тайпасының Тортқара руында туған.",
+    "Родился в роду Торткара племени Алим Младшего жуза.",
+    true
+   ],
+   [
+    "1680–1700",
+    "Тәуке хан тұсы",
+    "Тәуке ханның билер кеңесінде Кіші жүздің атынан сөйлеп, ханның кеңесшісі болды; қазақ руларын біріктіруді жақтады.",
+    "В совете биев при Тауке хане представлял Младший жуз, был советником хана и выступал за объединение казахских родов."
+   ],
+   [
+    "XVII ғ. соңы",
+    "«Жеті жарғы»",
+    "«Жеті жарғыны» құрастыруға қатысқан; «Сүйек құны» мен «Өнер құны» бөлімдерін әзірлеген деп саналады. Жинақтың түпнұсқасы сақталмаған.",
+    "Участвовал в составлении «Жеты жаргы»; считается, что разделы «Сүйек құны» и «Өнер құны» разработал он. Оригинал свода не сохранился.",
+    true
+   ],
+   [
+    "1700",
+    "Өмірінің соңы",
+    "Нұрата қаласында (қазіргі Өзбекстан, Науаи облысы) дүниеден өтіп, сонда жерленді. Ол қайтқан соң Нұрата маңындағы Тортқара ауылдарының көбі Сырдария бойына көшкен.",
+    "Скончался и похоронен в Нурате (ныне Навоийская область Узбекистана). После его смерти большинство аулов торткара, живших у гор Нурата, перекочевали к Сырдарье.",
+    true
+   ]
+  ],
+  "debate": [
+   "Тарихшылардың пікірі",
+   "Әйтеке бидің өмір жылдары шамамен берілген: 1644–1700 — ең көп тараған нұсқа, бірақ басқа есептеулер де кездеседі. «Жеті жарғыдағы» оның үлесі туралы мәліметтер де негізінен кейінгі жазбалар мен ел аузындағы деректерге сүйенеді.",
+   "Годы жизни Айтеке би приблизительны: 1644–1700 — наиболее распространённая версия, но встречаются и другие расчёты. Сведения о его вкладе в «Жеты жаргы» тоже опираются в основном на поздние записи и предания."
+  ],
+  "legacy": [
+   "Мұрасы",
+   "Әйтеке би — әділ билік пен ел бірлігінің үлгісі. Нұратадағы кесенесі қазақстандықтардың қаржысымен салынған. 2024 жылы оның туғанына 380 жыл толуы Ақтөбе облысында кең аталып өтті; есімі аудан мен көшелерге берілген.",
+   "Айтеке би — образец справедливого суда и единства. Его мавзолей в Нурате построен на средства казахстанцев. В 2024 году его 380-летие широко отмечали в Актюбинской области; его имя носят район и улицы."
+  ],
+  "sources": [
+   [
+    "Айтеке би: биография — nur.kz",
+    "https://www.nur.kz/family/school/1717334-ajteke-bi-biografia/"
+   ],
+   [
+    "Выразитель степной мудрости — Казахстанская правда",
+    "https://kazpravda.kz/n/vyrazitel-stepnoy-mudrosti/"
+   ],
+   [
+    "380-летие со дня рождения Айтеке би — 24.kz",
+    "https://24.kz/ru/news/social/675303-380-letie-so-dnya-rozhdeniya-ajteke-bi-prazdnuyut-v-aktyubinskoj-oblasti"
+   ],
+   [
+    "Три законодателя и легенды века — Zakon.kz",
+    "https://www.zakon.kz/redaktsiia-zakonkz/203430-tri-zakonodatelja-i-legendy-veka.html"
+   ]
+  ]
+ }
+};
         const HEROES = [{
-            id: 'bogenbay', model: 'models/heroes/bogenbay.glb', height: 1.85,
+            id: 'bogenbay', model: 'models/heroes/bogenbay.glb', height: 1.85, fit: 0.91, stride: 0.255, kind: 'batyr', full: 'Қанжығалы Бөгенбай батыр',
+            chips: ['шамамен 1680 — 1778', 'Орта жүз', 'Арғын · Қанжығалы', 'Жоңғар соғысы'],
             kk: 'Қанжығалы Бөгенбай батыр', ru: 'Канжыгалы Богенбай батыр', years: 'шамамен 1680 — 1778',
             origin: 'Орта жүз · Арғын · Қанжығалы руы',
             lead: 'Жоңғар шапқыншылығына қарсы күрестің бас қолбасшыларының бірі, Абылай ханның сенімді серігі.',
@@ -5391,7 +5767,7 @@
                 ['🏛', 'Тарихи жады', 'Есімі көшелер мен елді мекендерге берілген, жыраулар жырында ел қорғаны ретінде аталады.'],
             ],
             ru_note: 'Один из главных полководцев казахов в войне с джунгарами, соратник Абылай хана.',
-        }];
+        }, ...HEROES_EXTRA];
         const _heroCache = {};
         function loadHeroGLB(url) {
             return _heroCache[url] || (_heroCache[url] = (async () => {
@@ -5409,14 +5785,15 @@
             g.globalAlpha = 1; const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(10, 10); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
         }
 
-        function HeroesScreen({ onBack, onBio }) {
+        function HeroesScreen({ onBack, onBio, startId }) {
             const mountRef = useRef(null);
-            const [heroIdx] = useState(0);
+            const [heroIdx, setHeroIdx] = useState(() => Math.max(0, HEROES.findIndex(h => h.id === startId)));
             const [walking, setWalking] = useState(true);
             const [prog, setProg] = useState(0);
             const [ready, setReady] = useState(false);
             const api = useRef({});
             const H = HEROES[heroIdx];
+            useEffect(() => { setReady(false); setProg(0); }, [heroIdx]);
             useEffect(() => { const f = e => setProg(e.detail); window.addEventListener('hero-progress', f); return () => window.removeEventListener('hero-progress', f); }, []);
             useEffect(() => { api.current.walking = walking; }, [walking]);
             const err = useThree(mountRef, {
@@ -5436,11 +5813,11 @@
                     // батыр
                     loadHeroGLB(H.model).then(g => {
                         if (!alive) return; const hero = g.scene; hero.updateMatrixWorld(true);
-                        const box = new T.Box3().setFromObject(hero), k = H.height / ((box.max.y - box.min.y) * 0.91); // рост — до верха шлема, перо (~9 %) не в счёт
+                        const box = new T.Box3().setFromObject(hero), k = H.height / ((box.max.y - box.min.y) * (H.fit ?? 0.91)); // рост без пера / головного убора
                         hero.scale.setScalar(k); hero.position.y = -box.min.y * k; scene.add(hero);
                         hero.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
                         const mixer = new T.AnimationMixer(hero), walk = mixer.clipAction(g.animations[0]); walk.play();
-                        const stride = 0.255 * k;   // м/с — скорость шага модели (длина шага × частота)
+                        const stride = (H.stride ?? 0.255) * k;   // м/с — скорость шага модели (длина шага × частота)
                         let w = 1; setReady(true);
                         S.onFrame(dt => { const target = api.current.walking ? 1 : 0; w += (target - w) * Math.min(1, dt * 3);
                             walk.setEffectiveWeight(Math.max(0.0001, w)); walk.setEffectiveTimeScale(Math.max(0.05, w));
@@ -5454,10 +5831,10 @@
                 <div className="fixed inset-0 z-40 keep-dark" style={{ background: 'radial-gradient(ellipse at 50% 35%, #2a2112 0%, #0c0a06 70%)' }}>
                     <div ref={mountRef} className="absolute inset-0" />
                     {err && <div className="absolute inset-0 flex items-center justify-center text-[#C5A55A] text-sm p-8 text-center">{err}</div>}
-                    {!ready && !err && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><p className="text-[#C5A55A] text-xs tracking-[0.4em] uppercase">{prog < 0 ? 'Модель жүктелмеді · не загрузилась' : `Батыр жүктелуде… ${Math.round(prog * 100)}%`}</p></div>}
+                    {!ready && !err && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><p className="text-[#C5A55A] text-xs tracking-[0.4em] uppercase">{prog < 0 ? 'Модель жүктелмеді · не загрузилась' : `Жүктелуде… ${Math.round(prog * 100)}%`}</p></div>}
                     <div className="absolute top-0 left-0 p-4 md:p-8 max-w-md pointer-events-none">
                         <button onClick={onBack} className="pointer-events-auto text-[#666] hover:text-[#C5A55A] text-[10px] tracking-widest uppercase mb-4 block">← Назад</button>
-                        <p className="text-[#C5A55A] text-[9px] tracking-[0.5em] uppercase">Батырлар · Герои</p>
+                        <p className="text-[#C5A55A] text-[9px] tracking-[0.5em] uppercase">Батырлар мен билер · Герои и бии</p>
                         <h2 className="text-3xl md:text-5xl font-serif text-white leading-tight mt-1">{H.kk}</h2>
                         <p className="text-[#bfae80] text-xs mt-2">{H.years} · {H.origin}</p>
                         <p className="text-[#ddd] text-sm leading-relaxed mt-4">{H.lead}</p>
@@ -5467,9 +5844,15 @@
                                 <p className="text-[#F0D882] text-sm font-serif">{ic} {t}</p><p className="text-[#bbb] text-xs leading-relaxed mt-1">{d}</p></div>)}
                         </div>
                     </div>
+                    {/* выбор героя */}
+                    <div className="absolute bottom-[76px] inset-x-0 flex justify-center gap-2 px-3 overflow-x-auto pointer-events-auto">
+                        {HEROES.map((h, i) => <button key={h.id} onClick={() => setHeroIdx(i)} className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full text-[11px] whitespace-nowrap transition"
+                            style={{ background: i === heroIdx ? 'linear-gradient(135deg,rgba(197,165,90,.35),rgba(139,105,20,.25))' : 'rgba(12,10,6,.7)', border: `1px solid ${i === heroIdx ? '#C5A55A' : '#C5A55A40'}`, color: i === heroIdx ? '#F0D882' : '#bbb', backdropFilter: 'blur(6px)' }}>
+                            <img src={`images/heroes/${h.id}.webp`} alt="" className="w-7 h-7 rounded-full object-cover object-top bg-[#1a140a]" />{h.kk.replace('Қанжығалы ', '')}</button>)}
+                    </div>
                     <div className="absolute bottom-6 inset-x-0 flex justify-center gap-3 pointer-events-auto">
                         <button onClick={() => setWalking(w => !w)} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-black" style={{ background: 'linear-gradient(135deg,#C5A55A,#8B6914)' }}>{walking ? '❚❚ Тоқтау' : '▶ Жүру'}</button>
-                        {onBio && <button onClick={onBio} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A]" style={{ background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>📜 Өмірбаяны</button>}
+                        {onBio && <button onClick={() => onBio(H.id)} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A]" style={{ background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>📜 Өмірбаяны</button>}
                         <a href={'heroes/' + H.id + '/'} className="px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A60]" style={{ background: 'rgba(12,10,6,.75)', backdropFilter: 'blur(6px)' }}>↗ Жеке бет</a>
                     </div>
                     <p className="absolute bottom-2 right-4 text-[9px] text-[#555] pointer-events-none">Тартып айналдырыңыз · дөңгелекпен жақындатыңыз</p>
@@ -5507,8 +5890,9 @@
             ],
         };
 
-        function HeroBioScreen({ onBack }) {
-            const B = BOGENBAY_BIO, H = HEROES[0];
+        const HERO_BIOS = { bogenbay: BOGENBAY_BIO, ...HERO_BIOS_EXTRA };
+        function HeroBioScreen({ onBack, heroId = 'bogenbay' }) {
+            const H = HEROES.find(h => h.id === heroId) || HEROES[0], B = HERO_BIOS[H.id];
             useEffect(() => { window.scrollTo({ top: 0 }); }, []);
             return (
                 <div className="max-w-6xl mx-auto px-4 md:px-8 pt-20 pb-28">
@@ -5517,10 +5901,10 @@
                     <header className="grid md:grid-cols-[1.25fr_1fr] gap-8 md:gap-12 items-center mb-16 md:mb-24">
                         <div>
                             <p className="text-[#C5A55A] text-[10px] tracking-[0.5em] uppercase mb-4">Өмірбаян · Биография</p>
-                            <h1 className="text-4xl md:text-7xl font-serif leading-[1.05] text-white">{H.kk}</h1>
+                            <h1 className="text-4xl md:text-7xl font-serif leading-[1.05] text-white">{H.full || H.kk}</h1>
                             <p className="text-[#bfae80] text-sm md:text-base mt-4">{H.ru}</p>
                             <div className="flex flex-wrap gap-2 mt-6">
-                                {[H.years, 'Орта жүз', 'Арғын · Қанжығалы', 'Жоңғар соғысы'].map(t => <span key={t} className="px-3 py-1 rounded-full border border-[#C5A55A40] text-[#E8C66A] text-[11px] tracking-wide">{t}</span>)}
+                                {H.chips.map(t => <span key={t} className="px-3 py-1 rounded-full border border-[#C5A55A40] text-[#E8C66A] text-[11px] tracking-wide">{t}</span>)}
                             </div>
                             <p className="text-[#ddd] text-base md:text-lg leading-relaxed mt-8 font-light">{H.lead}</p>
                             <p className="text-[#888] text-sm italic mt-2">{H.ru_note}</p>
@@ -5528,7 +5912,7 @@
                         </div>
                         <div className="relative flex justify-center">
                             <div className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(197,165,90,.28), rgba(197,165,90,0))' }} />
-                            <img src="images/heroes/bogenbay.webp" alt={H.kk} className="relative w-[78%] md:w-[88%] max-w-[420px] drop-shadow-[0_20px_40px_rgba(0,0,0,.6)]" />
+                            <img src={`images/heroes/${H.id}.webp`} alt={H.kk} className="relative w-[78%] md:w-[88%] max-w-[420px] drop-shadow-[0_20px_40px_rgba(0,0,0,.6)]" />
                         </div>
                     </header>
 
@@ -5555,6 +5939,12 @@
                         </ol>
                     </section>
 
+                    {B.quote && <blockquote className="mb-16 md:mb-24 border-l-2 border-[#C5A55A] pl-6 md:pl-10 max-w-4xl">
+                        <p className="font-serif italic text-xl md:text-2xl text-[#f3ead6] leading-relaxed">{B.quote[0]}</p>
+                        <p className="text-[#888] text-sm italic mt-3">{B.quote[1]}</p>
+                        <p className="text-[#666] text-xs mt-3">— {B.quote[2]}</p>
+                    </blockquote>}
+
                     {/* споры и наследие */}
                     <section className="grid md:grid-cols-2 gap-4 md:gap-6 mb-16">
                         {[B.debate, B.legacy].map(([t, kk, ru]) => <div key={t} className="rounded-2xl p-6 md:p-8 border border-[#C5A55A30]" style={{ background: 'linear-gradient(135deg,rgba(197,165,90,.10),rgba(197,165,90,.02))' }}>
@@ -5574,8 +5964,8 @@
                     </section>
 
                     <div className="flex justify-center mt-12">
-                        <button onClick={onBack} className="px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold text-black" style={{ background: 'linear-gradient(135deg,#C5A55A,#8B6914)' }}>⚔ Батырды 3D-де көру</button>
-                        <a href="heroes/bogenbay/" className="ml-3 px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A]">↗ Жеке бет</a>
+                        <button onClick={onBack} className="px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold text-black" style={{ background: 'linear-gradient(135deg,#C5A55A,#8B6914)' }}>◈ 3D-де көру</button>
+                        <a href={`heroes/${H.id}/`} className="ml-3 px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A]">↗ Жеке бет</a>
                     </div>
                 </div>
             );
@@ -9816,7 +10206,7 @@
             ] },
             { group: 'Ойын · Мұра', items: [
                 { k: 'games', icon: '🐎', kk: 'Ойындар', ru: 'Бәйге Pro, Асық ату и 11 игр' },
-                { k: 'heroes', icon: '⚔', kk: 'Батырлар', ru: 'Бөгенбай батыр в 3D — герои степи' },
+                { k: 'heroes', icon: '⚔', kk: 'Батырлар мен билер', ru: 'Бөгенбай батыр, Төле, Қазыбек, Әйтеке билер — в 3D' },
                 { k: 'food', icon: '🍖', kk: 'Асхана', ru: 'Национальная кухня' },
                 { k: 'token', icon: '⩔', kk: 'TAMĠA токені', ru: '3D-монета с тамғой вашего рода', green: true },
             ] },
@@ -9836,7 +10226,7 @@
                             <div className="flex flex-wrap gap-3 mb-10">
                                 <button onClick={() => go('tree')} className="px-7 py-3.5 rounded-full text-xs tracking-widest uppercase font-bold transition hover:scale-105 active:scale-95" style={{ background: 'linear-gradient(135deg,#E8C66A,#8B6914)', color: '#000', boxShadow: '0 6px 30px rgba(197,165,90,.45)' }}>◈ Шежіре ағашын ашу</button>
                                 <button onClick={() => go('profile')} className="px-7 py-3.5 rounded-full text-xs tracking-widest uppercase border border-[#C5A55A] text-[#E8C66A] backdrop-blur-sm bg-[#0808084d] hover:bg-[#C5A55A1A] transition">👤 Менің бұтағым</button>
-                                <button onClick={() => go('heroes')} className="px-7 py-3.5 rounded-full text-xs tracking-widest uppercase border border-[#C5A55A] text-[#E8C66A] backdrop-blur-sm bg-[#0808084d] hover:bg-[#C5A55A1A] transition">⚔ Батырлар · 3D</button>
+                                <button onClick={() => go('heroes')} className="px-7 py-3.5 rounded-full text-xs tracking-widest uppercase border border-[#C5A55A] text-[#E8C66A] backdrop-blur-sm bg-[#0808084d] hover:bg-[#C5A55A1A] transition">⚔ Батырлар мен билер</button>
                             </div>
                             <div className="grid grid-cols-4 gap-3 max-w-md">
                                 {[['28 644', 'есім'], ['21', 'ру'], ['3', 'жүз'], ['20', 'буын']].map(([n, l]) => <div key={l}>
@@ -9855,12 +10245,14 @@
                 <section id="home-sections" className="mb-24 px-2 md:px-4 scroll-mt-8">
                     <p className="text-center text-[#C5A55A] text-base md:text-xl italic font-serif mb-14 max-w-2xl mx-auto">«{prov}»</p>
                     <button onClick={() => go('heroes')} className="keep-dark group relative w-full overflow-hidden rounded-3xl text-left mb-14 transition-all duration-300 hover:-translate-y-1" style={{ border: '1px solid rgba(197,165,90,.55)', background: 'radial-gradient(ellipse at 80% 50%, #2a1f0e 0%, #0c0a07 60%)', minHeight: 240 }}>
-                        <img src="images/heroes/bogenbay.webp" alt="Бөгенбай батыр" className="absolute right-0 bottom-0 h-full object-contain transition-transform duration-500 group-hover:scale-105" style={{ maxWidth: '55%', objectPosition: 'right bottom', maskImage: 'linear-gradient(90deg,transparent,#000 35%)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 35%)' }} />
+                        <div className="absolute right-0 bottom-0 h-full flex items-end justify-end transition-transform duration-500 group-hover:scale-[1.03] origin-bottom-right" style={{ width: '58%', maskImage: 'linear-gradient(90deg,transparent,#000 30%)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 30%)' }}>
+                            {['aiteke', 'kazybek', 'tole', 'bogenbay'].map((id, i) => <img key={id} src={`images/heroes/${id}.webp`} alt="" className="object-contain object-bottom" style={{ height: i === 3 ? '100%' : '86%', marginLeft: i ? '-7%' : 0, maxWidth: '34%', position: 'relative', zIndex: i }} />)}
+                        </div>
                         <div className="relative p-6 md:p-10" style={{ maxWidth: '62%' }}>
                             <span className="inline-block px-3 py-1 rounded-full text-[9px] tracking-[0.3em] uppercase text-black font-bold mb-4" style={{ background: 'linear-gradient(135deg,#E8C66A,#8B6914)' }}>Жаңа · 3D</span>
-                            <p className="font-serif text-3xl md:text-5xl text-[#f6eedb] mb-2">⚔ Батырлар</p>
-                            <p className="text-[#d9cfb8] text-sm md:text-lg mb-1">Қанжығалы Бөгенбай батыр</p>
-                            <p className="text-[#8a8170] text-xs md:text-sm mb-5">Батыр 3D-де жүріп келеді · өмірбаяны · Бөгенбай батыр в 3D и его биография</p>
+                            <p className="font-serif text-3xl md:text-5xl text-[#f6eedb] mb-2">⚔ Батырлар мен билер</p>
+                            <p className="text-[#d9cfb8] text-sm md:text-lg mb-1">Бөгенбай батыр · Төле би · Қазыбек би · Әйтеке би</p>
+                            <p className="text-[#8a8170] text-xs md:text-sm mb-5">Тұлғалар 3D-де жүреді · өмірбаяндары · Герои и бии в 3D с биографиями</p>
                             <span className="inline-block px-6 py-2.5 rounded-full text-[11px] tracking-widest uppercase font-bold text-[#F0D882] border border-[#C5A55A] group-hover:bg-[#C5A55A1A] transition">Ашу →</span>
                         </div>
                     </button>

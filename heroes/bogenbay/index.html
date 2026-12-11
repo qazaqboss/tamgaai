@@ -65,6 +65,17 @@
   .note { color: #666; font-size: 12px; margin-top: 16px; }
   footer { text-align: center; color: #555; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; padding: 40px 16px; border-top: 1px solid #1a1a1a; }
   @media (max-width: 760px) { .head, .grid2 { grid-template-columns: 1fr; } .portrait { order: -1; } .portrait img { width: 70%; } }
+
+  .quote { border-left: 2px solid var(--gold); padding: 6px 0 6px 22px; margin: 0 0 80px; }
+  .quote p.q { font-size: clamp(18px, 2.2vw, 22px); color: #f3ead6; font-style: italic; line-height: 1.5; }
+  .quote .who { color: var(--sub); font-size: 12px; margin-top: 10px; }
+  .others { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 70px; }
+  .other { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid rgba(197,165,90,.22); background: rgba(255,255,255,.025); text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
+  .other:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .other.on { border-color: var(--gold); background: linear-gradient(135deg, rgba(197,165,90,.14), rgba(197,165,90,.03)); }
+  .other img { width: 54px; height: 76px; object-fit: contain; flex: none; }
+  .other b { display: block; font: 400 17px 'Playfair Display', Georgia, serif; color: #fff; }
+  .other small { color: var(--sub); font-size: 11px; }
 </style>
 </head>
 <body>
@@ -152,6 +163,7 @@
     <p class="note">Даталар шамамен берілген; ел аузындағы деректер мен құжаттар әр түрлі болуы мүмкін. · Даты приблизительные; сведения преданий и документов могут расходиться.</p>
   </section>
 
+  <!-- others --><div class="rule" style="margin-top:70px"><p class="kicker" style="white-space:nowrap">Басқа тұлғалар · Другие</p><span></span></div><div class="others" style="margin-top:0"><a class="other on" href="../bogenbay/"><img src="../../images/heroes/bogenbay.webp" alt="Қанжығалы Бөгенбай батыр" loading="lazy"><span><b>Қанжығалы Бөгенбай батыр</b><small>шамамен 1680 — 1778 · Батыр · Орта жүз</small></span></a><a class="other" href="../tole/"><img src="../../images/heroes/tole.webp" alt="Төле би" loading="lazy"><span><b>Төле би</b><small>1663 — 1756 · Би · Ұлы жүз</small></span></a><a class="other" href="../kazybek/"><img src="../../images/heroes/kazybek.webp" alt="Қазыбек би" loading="lazy"><span><b>Қазыбек би</b><small>1667 — 1764 · Би · Орта жүз</small></span></a><a class="other" href="../aiteke/"><img src="../../images/heroes/aiteke.webp" alt="Әйтеке би" loading="lazy"><span><b>Әйтеке би</b><small>1644 — 1700 · Би · Кіші жүз</small></span></a></div><!-- /others -->
   <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:50px">
     <a class="btn" href="#stage">⚔ 3D-ге оралу</a>
     <a class="btn ghost" href="../../">TAMGA AI басты бет</a>
